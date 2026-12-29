@@ -13,7 +13,7 @@ function renderBag(){
  else{
   content.innerHTML='<h2>Your bag</h2>'+cart.map((item,i)=>'<div class="admin-row"><div class="bag-line"><span>'+esc(item.product.name)+' · '+esc(item.colour)+' · '+esc(item.size)+'</span><b>'+money(item.product.price)+'</b></div><button type="button" class="bag-remove" data-remove="'+i+'">Remove</button></div>').join("")+'<h3 class="bag-total">Total '+money(cart.reduce((sum,item)=>sum+Number(item.product.price||0),0))+'</h3><button class="action" id="bagCheckout" type="button">CHECKOUT</button>';
   content.querySelectorAll("[data-remove]").forEach(button=>button.addEventListener("click",()=>{cart.splice(Number(button.dataset.remove),1);saveCart();renderBag();}));
-  $("#bagCheckout").addEventListener("click",()=>alert("Checkout/payment integration will be added later."));
+  $("#bagCheckout").addEventListener("click",()=>{if(window.ReverbCheckout)window.ReverbCheckout.start(cart,content);else showToast("Checkout is loading. Please refresh.");});
  }
  panel.classList.add("open");panel.setAttribute("aria-hidden","false");
 }
