@@ -7,7 +7,7 @@
 - Storefront bag checkout form that sends customer details and product selections to the server, then redirects to Yoco.
 - Signed Yoco webhook verification using the raw request body, HMAC-SHA256 and a three-minute replay window.
 - Server-side checkout re-fetch and checks for completed status, order reference, amount and ZAR currency before marking an order paid.
-- Atomic stock reservation using D1 batch writes and stock triggers; failed/expired payment events release the reservation.
+- Atomic stock reservation using D1 batch writes and stock triggers; failed payments release the reservation, while expired checkouts remain held for late-payment reconciliation.
 - Cloudflare Access JWT verification for administrator and shareholder APIs.
 - Separate read-only shareholder dashboard, period filters, sales chart, customer/order metrics, top products, recent paid orders and print-to-PDF export.
 - Admin shareholder management page to add, revoke, restore and remove shareholder email access.
