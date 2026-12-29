@@ -31,7 +31,7 @@ export async function onRequestPost({request,env}){
     await env.DB.batch(statements);
   }catch(e){return fail(String(e.message||"").includes("INSUFFICIENT_STOCK")?"Stock changed while placing your order. Please try again.":"Could not create the order.",409);}
   const origin=new URL(request.url).origin;
-  const yoco=await fetch("https://payments.yoco.com/api/checkouts",{method:"POST",headers:{"Authorization":"Bearer "+env.YOCO_SECRET_KEY,"Content-Type":"application/json","Idempotency-Key":orderId},body:JSON.stringify({amount:subtotal,currency:"ZAR",clientReferenceId:orderNumber,metadata:{orderId,orderNumber},successRedirectUrl:origin+"/payment/success.html?order="+encodeURIComponent(orderNumber),cancelRedirectUrl:origin+"/payment/cancel.html?order="+encodeURIComponent(orderNumber),failureRedirectUrl:origin+"/payment/failed.html?order="+encodeURIComponent(orderNumber)})});
+  const yoco=await fetch("https://payments.yoco.com/api/checkouts",{method:"POST",headers:{"Authorization":"Bearer "+env.YOCO_SECRET_KEY,"Content-Type":"application/json","Idempotency-Key":orderId},body:JSON.stringify({amount:subtotal,currency:"ZAR",clientReferenceId:orderNumber,metadata:{orderId,orderNumber},successUrl:origin+"/payment/success.html?order="+encodeURIComponent(orderNumber),cancelUrl:origin+"/payment/cancel.html?order="+encodeURIComponent(orderNumber),failureUrl:origin+"/payment/failed.html?order="+encodeURIComponent(orderNumber)})});
   const result=await yoco.json().catch(()=>({}));
   if(!yoco.ok||!result.redirectUrl||!result.id){
     await releaseStock(env,orderId);
