@@ -37,10 +37,13 @@ export async function onRequestPost({request,env}){
     ]);
   }else{
     await env.DB.prepare("INSERT OR IGNORE INTO webhook_events(event_id,event_type) VALUES(?,?)").bind(event.id,event.type).run();
-    if(event.type==="payment.failed"||event.type==="checkout.expired"){
+    if(event.type==="payment.failed"){
       let order=await env.DB.prepare("SELECT id FROM orders WHERE yoco_checkout_id=?").bind(checkoutId).first();
       if(!order&&payload.metadata?.orderId)order=await env.DB.prepare("SELECT id FROM orders WHERE id=?").bind(payload.metadata.orderId).first();
       if(order)await releaseStock(env,order.id);
+    }else if(event.type==="checkout.expired"){
+      const order=await env.DB.prepare("SELECT id FROM orders WHERE yoco_checkout_id=?").bind(checkoutId).first();
+      if(order)await env.DB.prepare("UPDATE orders SET status='payment_expired',updated_at=CURRENT_TIMESTAMP WHERE id=? AND payment_status='pending'").bind(order.id).run();
     }
   }
   return json({received:true});
